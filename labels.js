@@ -9,6 +9,7 @@ export const labels = {
     completed: "Workout complete", finish: "Mark workout complete", reopen: "Undo completion", remove: "Remove from this phone",
     confirmRemove: "Remove this workout and any locally saved sets from this phone?",
     done: "Done", reps: "Reps", seconds: "Seconds", side: "per side", invalidSet: "Enter a valid set value and weight before checking Done.",
+    load: "Load", bodyweight: "Bodyweight", weightNeeded: "Enter a weight for every completed set on this exercise. Use 0 kg for sets you did without weights.",
     weight: { total: "Total kg", per_hand: "kg per dumbbell", added: "Added kg", assistance: "Assistance kg" }
   },
   de: {
@@ -21,6 +22,7 @@ export const labels = {
     completed: "Training abgeschlossen", finish: "Training abschließen", reopen: "Abschluss rückgängig machen", remove: "Von diesem iPhone entfernen",
     confirmRemove: "Dieses Training und lokal gespeicherte Sätze von diesem iPhone entfernen?",
     done: "Erledigt", reps: "Wdh.", seconds: "Sekunden", side: "je Seite", invalidSet: "Gib einen gültigen Satzwert und das Gewicht ein.",
+    load: "Belastung", bodyweight: "Körpergewicht", weightNeeded: "Gib für jeden erledigten Satz ein Gewicht ein. Verwende 0 kg für Sätze ohne Zusatzgewicht.",
     weight: { total: "Gesamtgewicht kg", per_hand: "kg je Hantel", added: "Zusatzgewicht kg", assistance: "Unterstützung kg" }
   }
 }

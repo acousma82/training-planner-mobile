@@ -59,6 +59,8 @@ button:disabled { opacity: .6; cursor: default; }
 .meta, .target, #offline-state { font-size: .88rem; color: var(--muted); }
 #offline-state { margin: 14px 0 8px; }
 .exercise { border-top: 1px solid var(--line); margin-top: 20px; }
+.load-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: .88rem; }
+.load-choice select { min-height: 44px; padding: 6px 9px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; }
 .sets { display: grid; grid-template-columns: minmax(52px, 1fr) repeat(2, minmax(56px, 1fr)) minmax(42px, auto); gap: 5px 8px; align-items: center; }
 .sets.bodyweight { grid-template-columns: minmax(56px, 1fr) minmax(56px, 1fr) minmax(42px, auto); }
 .sets > div { font-size: .85rem; overflow-wrap: anywhere; }

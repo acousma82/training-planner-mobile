@@ -1,6 +1,6 @@
 const scope = self.registration.scope
 const prefix = `strength-offline:${scope}:`
-const cacheName = `${prefix}2`
+const cacheName = `${prefix}3`
 const assets = ["./", "./app.js", "./storage.js", "./labels.js", "./style.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"]
   .map(path => new URL(path, scope).href)
 

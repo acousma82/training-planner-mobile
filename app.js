@@ -96,17 +96,44 @@ function workoutView(workout) {
 function exerciseView(workout, exercise) {
   const section = node("section", null, "exercise")
   section.append(node("h2", exercise.name), node("p", exercise.target, "target"))
-  const weighted = exercise.weight_basis !== null
+  const loadKey = exercise.sets[0].id
+  const basis = exercise.weight_basis || workout.loads?.[loadKey]
+  const weighted = Boolean(basis)
+  let loadSelect
+  if (!exercise.weight_basis) {
+    const label = node("label", t().load, "load-choice")
+    loadSelect = node("select")
+    for (const [value, text] of Object.entries({ "": t().bodyweight, ...t().weight })) {
+      const option = node("option", text)
+      option.value = value
+      loadSelect.append(option)
+    }
+    loadSelect.value = basis || ""
+    const hasWeights = record => exercise.sets.some(set => record.edits[set.id]?.weight_kg != null)
+    loadSelect.disabled = hasWeights(workout)
+    loadSelect.addEventListener("change", async () => {
+      const chosen = loadSelect.value
+      if (await persist(workout.id, stored => {
+        if (!hasWeights(stored)) {
+          stored.loads ||= {}
+          stored.loads[loadKey] = chosen
+        }
+        return stored
+      })) render()
+    })
+    label.append(loadSelect)
+    section.append(label)
+  }
   const grid = node("div", null, weighted ? "sets" : "sets bodyweight")
   const amountLabel = (exercise.timed ? t().seconds : t().reps) + (exercise.per_side ? ` (${t().side})` : "")
-  for (const text of ["", amountLabel, ...(weighted ? [t().weight[exercise.weight_basis]] : []), t().done]) {
+  for (const text of ["", amountLabel, ...(weighted ? [t().weight[basis]] : []), t().done]) {
     grid.append(node("div", text))
   }
 
   for (const set of exercise.sets) {
     const edited = workout.edits[set.id] || set
     const amount = numberInput(`${set.label} · ${amountLabel}`, edited.value, 1, exercise.timed ? 86400 : 1000, 1)
-    const weight = weighted ? numberInput(`${set.label} · ${t().weight[exercise.weight_basis]}`, edited.weight_kg, 0, 2000, 0.01) : null
+    const weight = weighted ? numberInput(`${set.label} · ${t().weight[basis]}`, edited.weight_kg, 0, 2000, 0.01) : null
     const done = node("input")
     done.type = "checkbox"
     done.checked = edited.done
@@ -124,13 +151,21 @@ function exerciseView(workout, exercise) {
       const weightValue = !weight || weight.value === "" ? null : String(Number(weight.value))
       if (done.checked && (value === null || (weight && weightValue === null))) {
         done.checked = false
-        if (event.target === done) setNotice("invalidSet")
+        if (event.target === done) {
+          setNotice("invalidSet")
+          return
+        }
       }
       const values = { value, weight_kg: weightValue, done: done.checked }
+      if (!exercise.weight_basis && weightValue !== null) values.weight_basis = basis
       persist(workout.id, stored => {
         if (sameResult(values, set)) delete stored.edits[set.id]
         else stored.edits[set.id] = values
         return stored
+      }).then(() => {
+        if (loadSelect) {
+          loadSelect.disabled = exercise.sets.some(row => currentWorkout()?.edits[row.id]?.weight_kg != null)
+        }
       })
     }
     amount.addEventListener("input", save)
@@ -218,7 +253,7 @@ async function importPack(file) {
     const records = new Map(pack.workouts.map(workout => [workout.id, workout]))
     let kept = false
     await editWorkouts(records.keys(), (id, stored) => {
-      if (stored?.finish || Object.keys(stored?.edits || {}).length) {
+      if (stored?.finish || Object.keys(stored?.edits || {}).length || Object.values(stored?.loads || {}).some(Boolean)) {
         kept = true
         return stored
       }
@@ -232,6 +267,17 @@ async function importPack(file) {
 }
 
 async function exportResults(workout) {
+  const missingWeights = workout.exercises.some(exercise => {
+    if (exercise.weight_basis || !exercise.sets.some(set => workout.edits[set.id]?.weight_basis)) return false
+    return exercise.sets.some(set => {
+      const result = workout.edits[set.id] || set
+      return result.done && result.weight_kg === null
+    })
+  })
+  if (missingWeights) {
+    setNotice("weightNeeded")
+    return
+  }
   const data = { kind: "training-planner-results", version: 1, workouts: [
     { id: workout.id, snapshot: workout.snapshot, finish: workout.finish, sets: workout.edits }
   ] }
